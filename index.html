@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EOR screening tool – Case C</title>
+<style>
+:root{--bg:#eaf1f5;--fg:#10222e;--mut:#556877;--card:#fff;--bd:#c4d3dd;--navy:#0b2a3d;--oil:#c77700;--wat:#1b6fb8;--teal:#0e8a7d;--vio:#7b4bb7;--lim:#c0392b;--ok:#17803f;--bad:#c0392b;--wash:#e8f1f6;--okbg:#e1f4e7;--nobg:#fbe9e7}
+@media(prefers-color-scheme:dark){:root{--bg:#0b141a;--fg:#e6eef3;--mut:#9bb0be;--card:#13202a;--bd:#2a3c48;--navy:#06161f;--oil:#f0a340;--wat:#5aa9ec;--teal:#4fd1c0;--vio:#b497f0;--lim:#ff8a7a;--ok:#5fd394;--bad:#ff8a7a;--wash:#1a2c37;--okbg:#12301e;--nobg:#351a1a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:18px 24px 14px;background:var(--navy);color:#f2f7fa;border-bottom:5px solid var(--oil);box-shadow:0 5px 0 var(--wat)}
+h1{font-size:21px;margin:0;letter-spacing:.2px}header p{margin:3px 0 0;color:#a9c4d4;font-size:13px}header code{color:#ffd28a}
+.wrap{display:grid;grid-template-columns:310px 1fr;gap:18px;padding:22px 16px;max-width:1320px;margin:auto}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}}
+aside{background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--oil);border-radius:8px;padding:14px;align-self:start;position:sticky;top:10px}
+@media(max-width:850px){aside{position:static}}
+aside h2,section h2{font-size:16px;margin:0 0 8px}
+label{display:grid;grid-template-columns:1fr 92px;gap:6px;align-items:center;margin:5px 0;font-size:13px}
+label small{color:var(--mut)}input{width:100%;padding:5px 7px;border:1px solid var(--bd);border-radius:5px;background:var(--wash);color:var(--fg);font:inherit}
+input:focus{border-color:var(--wat)}input.bad{border-color:var(--bad);background:var(--nobg)}details{margin-top:8px}summary{cursor:pointer;font-size:13px;color:var(--wat);font-weight:600}
+button{font:inherit;padding:6px 12px;border:1.5px solid var(--wat);background:transparent;color:var(--wat);border-radius:6px;cursor:pointer;font-weight:600}
+button:hover{background:var(--wat);color:var(--card)}button:focus-visible,input:focus-visible,.node:focus-visible,.lk:focus-visible{outline:3px solid var(--oil);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+#err{display:none;border:2px solid var(--bad);color:var(--bad);padding:10px 14px;border-radius:8px;margin-bottom:16px;background:var(--nobg)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}th,td{border-bottom:1px solid var(--bd);padding:5px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+th{background:var(--tc,var(--wat));color:var(--card)}tr.rok td{background:var(--okbg)}tr.rno td{background:var(--nobg)}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}.mut{color:var(--mut)}
+.eq{font-family:Cambria,Georgia,serif;background:var(--wash);border-left:4px solid var(--tc);padding:8px 12px;border-radius:4px;margin:6px 0;white-space:pre-wrap}
+dl{margin:0}dt{font-weight:700;margin-top:10px;color:var(--tc)}dd{margin:0}
+svg text{fill:var(--fg);font:11px "Segoe UI",system-ui}.plot{width:100%;height:auto;max-width:600px;background:var(--card);border-radius:6px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.kv div{background:var(--wash);border-left:5px solid var(--tc);padding:7px 11px;border-radius:5px;font-size:13px}.kv b{display:block;font-size:19px;color:var(--tc)}
+.node{cursor:pointer}.node rect{stroke-width:2.5}.node:hover rect,.node.on rect{stroke-width:5}.lk{cursor:pointer}.lk line{stroke:var(--lim);stroke-width:1.8;stroke-dasharray:5 3}
+</style></head><body>
+<header><h1>EOR screening tool – Case C (ID ends in 2)</h1>
+<p>PNGE5212 bonus project. Screening model, not a reservoir simulator. All equations are in <code>calc.js</code> (Python twin: <code>app.py</code>).</p></header>
+<div class="wrap">
+<aside>
+ <h2>Inputs (change any value; results update)</h2>
+ <div id="main-in"></div>
+ <details><summary>Declared fixed inputs (editable, checked)</summary><div id="fix-in"></div></details>
+ <p style="margin-top:10px"><button id="reset">Restore Case C baseline</button></p>
+ <p class="mut" style="font-size:12px">Selected μinj left blank = lowest feasible trial value (or an extra value inside the interval if no trial fits).</p>
+</aside>
+<main>
+<div id="err"></div>
+<section class="card"><h2>Concept map – click a topic or a labelled link</h2>
+ <svg id="map" viewBox="0 0 700 250" class="plot" style="max-width:700px" role="img" aria-label="Concept map of four EOR topics"></svg>
+ <div id="linkbox" class="mut">Select a link label on the map to read the scientific relationship.</div>
+ <div class="tabs" id="tabs"></div>
+</section>
+<section class="card" id="topic"></section>
+<section class="card"><h2>Live results for this topic</h2><div id="res"></div></section>
+</main></div>
+<script src="calc.js"></script>
+<script>
+const MAIN=[["mu_o","Oil viscosity μo","cP"],["k","Permeability k","mD"],["q","Injection rate q","res. m³/day"],["mu_inj","Selected injectant μinj","cP (blank=auto)"],["Ev","Contacted fraction Ev","–"],["f_sigma","IFT multiplier fσ","–"]];
+const FIX=[["Vp","Pore volume Vp","res. m³"],["Soi","Initial oil sat. Soi","–"],["Sor","Residual oil sat. Sor","–"],["Bo","Oil FVF Bo","res./ST m³"],["mu_w","Water viscosity μw","cP"],["krw_end","krw,end (behind front)","–"],["kro_end","kro,end (ahead of front)","–"],["sw_star","Local state Sw*","–"],["krw_s","krw* at Sw*","–"],["kro_s","kro* at Sw*","–"],["dp_ref","Δp_ref","MPa"],["mu_ref","μ_ref","cP"],["k_ref","k_ref","mD"],["q_ref","q_ref","res. m³/day"],["dp_max","Δp_max (segment)","MPa"]];
+const BASE=EOR.BASE,TRIALS=EOR.TRIALS,COL={inv:"var(--oil)",mob:"var(--teal)",prs:"var(--wat)",cap:"var(--vio)"};let cur="inv",R=null;
+const f=(x,d=4)=>x==null?"–":(Math.abs(x)>=1e5?x.toExponential(3):(+x.toFixed(d)).toString());
+const $=id=>document.getElementById(id);
+/* ---- Topic content (explanations; manual/code locations to be completed by the student) ---- */
+const T={
+inv:{n:"Oil inventory & recovery",why:"Where is the oil, and what does Ev mean? Contacted pores go from Soi to Sor; uncontacted pores keep Soi. Ev is a contact fraction, not a recovery fraction.",
+eq:"Vo,prod = Vp·Ev·(Soi−Sor)     Remaining in contact = Vp·Ev·Sor     Bypassed = Vp·(1−Ev)·Soi\nN0 = Vp·Soi (closure: N0 = produced + both remaining)     Np = Vo,prod/Bo\nED = (Soi−Sor)/Soi     E = Ev·ED",
+as:"Piston-like displacement between Soi and Sor; uniform properties; constant Bo; Ev is the supplied snapshot. All volumes at reservoir conditions except Np.",
+ref:"Course: 01_Macroscopic_Displacement_Efficiency_V5.pdf, PDF pp. 6, 10, 11.",code:"calc.js → calc() (twin in app.py), 'Module 1' block; shown below."},
+mob:{n:"Mobility & fractional flow",why:"Endpoint M compares two states (injectant behind the front vs oil ahead). Local fw compares both phases at one saturation Sw*. They use different states and answer different questions.",
+eq:"λ = k·kr/μ     M = (k·krw,end/μinj)/(k·kro,end/μo)     μinj,min (M=1) = krw,end·μo/kro,end\nfw = (krw*/μ) / (krw*/μ + kro*/μo)  at Sw* (gravity and Pc gradients neglected)",
+as:"Only injectant flows behind the front and only oil flows ahead (endpoint M). fw uses krw* and kro* at the same Sw*. kr, IFT, wettability and Sor held fixed.",
+ref:"Course: 03_Mobility_Ratio_Notes.pdf, PDF pp. 4, 6, 8, 18; 02_Displacement_in_Linear_Systems_V8.pdf, PDF p. 16 (fractional flow from two Darcy laws).",code:"calc.js → calc() (twin in app.py), 'Module 2' block (lam_w, lam_o, M, fw, mu_min)."},
+prs:{n:"Pressure & feasible viscosity",why:"Higher viscosity lowers M but raises the pressure needed at fixed rate. The feasible window is where M ≤ 1 and Δp ≤ Δp_max. The limit applies to this segment only.",
+eq:"Δp = Δp_ref·(μinj/μ_ref)·(k_ref/k)·(q/q_ref)     μinj,max = Δp_max/(Δp per cP)\nFeasible interval: μinj,min ≤ μinj ≤ μinj,max     qmax = Δp_max / (Δp per cP per m³/day · μinj,min)",
+as:"Already aqueous-filled segment, unchanged geometry and aqueous kr; ideal Newtonian scaling. Equality at a limit is feasible but leaves zero margin. Not whole-reservoir, BHP or fracture pressure.",
+ref:"Course: 03_Mobility_Ratio_Notes.pdf, PDF pp. 11, 18, 19.",code:"calc.js → calc() (twin in app.py), 'Module 3' block (cq, dp, mu_max, rows, qmax)."},
+cap:{n:"Capillary trapping",why:"A lower IFT shrinks the capillary-pressure scale. That alone does not give a new Sor, Ev or incremental recovery.",
+eq:"pc = 2σ·cosθ / r     pc,new/pc,initial = σnew/σinitial = fσ   (r and θ fixed)",
+as:"Single cylindrical water-wet throat model; r and θ fixed; nonzero initial scale. No recovery prediction is made here.",
+ref:"Course: 04_Capillary_and_Miscibility_Notes.pdf, PDF pp. 4, 6 (IFT and capillary scale).",code:"calc.js → calc() (twin in app.py), 'capillary' entry (ratio = f_sigma)."}};
+const LINKS=[
+{a:"inv",b:"mob",t:"Mobility control targets contact, not Sor",s:"Lower M (higher μinj) can raise the contacted fraction Ev and so reach bypassed oil, but oil already contacted still stops at Sor. Course: 03_Mobility_Ratio_Notes p.16; 01_Macroscopic_Displacement_Efficiency p.10."},
+{a:"mob",b:"prs",t:"Lower M costs pressure",s:"Raising μinj lowers endpoint M (M ∝ 1/μinj) but raises Δp in proportion (Δp ∝ μinj at fixed q, k). Course: 03_Mobility_Ratio_Notes pp.18–19."},
+{a:"cap",b:"inv",t:"Pc scale ≠ recovery",s:"fσ rescales pc only. The inventory fixes Sor and Ev as supplied, so the IFT ratio cannot be turned into extra recovery without new data. Course: 01_Macroscopic_Displacement_Efficiency p.10; 04_Capillary_and_Miscibility_Notes pp.4–6."},
+{a:"prs",b:"inv",t:"Feasible μ sets what contact is possible",s:"The feasible viscosity window says which mobility control is allowed by the pressure limit; whether it improves Ev is not computed by this tool (Ev is an input). Course: 03_Mobility_Ratio_Notes pp.19, 22."}];
+const POS={inv:[110,60],mob:[590,60],prs:[590,190],cap:[110,190]};const SH={inv:"Oil inventory & recovery",mob:"Mobility & fractional flow",prs:"Pressure & feasible μ",cap:"Capillary trapping"};
+function buildMap(){let s="";LINKS.forEach((l,i)=>{const[x1,y1]=POS[l.a],[x2,y2]=POS[l.b],mx=(x1+x2)/2,my=(y1+y2)/2+(i==3?-18:0);
+ s+=`<g class="lk" tabindex="0" data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><rect x="${mx-105}" y="${my-9}" width="210" height="18" rx="3" fill="var(--card)" stroke="var(--lim)"/><text x="${mx}" y="${my+4}" text-anchor="middle">${l.t}</text></g>`});
+ for(const k in POS){const[x,y]=POS[k];s+=`<g class="node" tabindex="0" data-k="${k}"><rect x="${x-95}" y="${y-24}" width="190" height="48" rx="8" style="stroke:${COL[k]};fill:color-mix(in srgb,${COL[k]} 16%,var(--card))"/><text x="${x}" y="${y+4}" text-anchor="middle" style="font-size:13px;font-weight:600">${SH[k]}</text></g>`}
+ $("map").innerHTML=s;
+ document.querySelectorAll(".node").forEach(n=>{n.onclick=()=>show(n.dataset.k);n.onkeydown=e=>{if(e.key=="Enter")show(n.dataset.k)}});
+ document.querySelectorAll(".lk").forEach(n=>{n.onclick=()=>link(+n.dataset.i);n.onkeydown=e=>{if(e.key=="Enter")link(+n.dataset.i)}});
+ $("tabs").innerHTML=Object.keys(T).map(k=>`<button data-k="${k}">${T[k].n}</button>`).join("");
+ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.k))}
+function link(i){const l=LINKS[i];$("linkbox").innerHTML=`<b>${l.t}.</b> ${l.s}<br><button onclick="show('${l.a}')">Open ${T[l.a].n}</button> <button onclick="show('${l.b}')">Open ${T[l.b].n}</button>`}
+function show(k){cur=k;const t=T[k];document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.k==k,c=COL[b.dataset.k];b.style.borderColor=c;b.style.background=on?c:"transparent";b.style.color=on?"var(--card)":c});["topic","res"].forEach(i=>{$(i).style.setProperty("--tc",COL[k]);$(i).style.borderTop="6px solid "+COL[k]});
+ document.querySelectorAll(".node").forEach(n=>n.classList.toggle("on",n.dataset.k==k));
+ $("topic").innerHTML=`<h2 style="color:${COL[k]};font-size:18px">${t.n}</h2><dl><dt>Why it matters</dt><dd>${t.why}</dd><dt>Equations</dt><dd class="eq">${t.eq}</dd><dt>Assumptions</dt><dd>${t.as}</dd><dt>Course reference</dt><dd>${t.ref}</dd><dt>Manual work location</dt><dd class="mut">Manual calculations PDF, pages: ______ (fill in before submitting)</dd><dt>Computational location</dt><dd>${t.code}</dd><dt>Checked results</dt><dd>Run <code>python app.py --test</code>; see README and saved_outputs/.</dd></dl>`;render()}
+/* ---- Inputs ---- */
+function mkInputs(){const row=([id,l,u])=>`<label><span>${l} <small>${u}</small></span><input id="in_${id}" inputmode="decimal" autocomplete="off"></label>`;
+ $("main-in").innerHTML=MAIN.map(row).join("");$("fix-in").innerHTML=FIX.map(row).join("");
+ document.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{clearTimeout(window._t);window._t=setTimeout(run,150)}))}
+function setInputs(){[...MAIN,...FIX].forEach(([id])=>{$("in_"+id).value=BASE[id]==null?"":BASE[id]})}
+function readInputs(){const o={};[...MAIN,...FIX].forEach(([id])=>{const v=$("in_"+id).value.trim();o[id]=v===""?null:Number(v)});return o}
+function run(){R=EOR.calc(readInputs());
+ const e=$("err");document.querySelectorAll("input").forEach(i=>i.classList.remove("bad"));
+ if(!R.ok){e.style.display="block";e.innerHTML="<b>Input problem – no engineering result is shown.</b><ul>"+R.errors.map(x=>`<li>${x}</li>`).join("")+"</ul>";
+  R.errors.forEach(x=>{const id=x.split(" ")[0];if($("in_"+id))$("in_"+id).classList.add("bad")});$("res").innerHTML="<p class='no'>Fix the highlighted input.</p>";return}
+ e.style.display="none";render()}
+/* ---- Results ---- */
+const kv=(l,v,u)=>`<div>${l}<b>${v}</b>${u||""}</div>`;
+const flag=b=>b?'<span class="ok">yes</span>':'<span class="no">no</span>';
+function plot(xs,ys,lim,limLab,yl,rows,key,sel,lo,hi){const W=560,H=300,m={l:52,r:14,t:14,b:42};
+ const xm=Math.max(...xs),ym=Math.max(lim*1.4,...rows.map(r=>r[key]),sel?sel[key]:0)*1.05;
+ const X=x=>m.l+x/xm*(W-m.l-m.r),Y=y=>H-m.b-Math.min(y,ym)/ym*(H-m.t-m.b);
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="plot" role="img" aria-label="${yl} versus injectant viscosity">`;
+ if(lo<=hi*(1+1e-9)){const a=X(Math.min(lo,xm)),b=X(Math.min(hi,xm));s+=`<rect x="${a}" y="${m.t}" width="${Math.max(b-a,2)}" height="${H-m.t-m.b}" fill="var(--ok)" opacity=".15"/>`}
+ for(let i=0;i<=5;i++){const x=xm*i/5,y=ym*i/5;s+=`<text x="${X(x)}" y="${H-m.b+14}" text-anchor="middle">${f(x,1)}</text><text x="${m.l-6}" y="${Y(y)+4}" text-anchor="end">${f(y,2)}</text><line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--bd)" stroke-width=".5"/>`}
+ s+=`<polyline fill="none" stroke="${key=="M"?"var(--wat)":"var(--oil)"}" stroke-width="3" points="${xs.map((x,i)=>ys[i]<=ym?X(x)+","+Y(ys[i]):"").filter(Boolean).join(" ")}"/>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="var(--lim)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-m.r-4}" y="${Y(lim)-5}" text-anchor="end" style="fill:var(--lim);font-weight:700">${limLab}</text>`;
+ rows.forEach(r=>s+=`<circle cx="${X(r.mu)}" cy="${Y(r[key])}" r="4" fill="${r.feasible?"var(--ok)":"var(--bad)"}"><title>μ=${r.mu} cP</title></circle>`);
+ if(sel)s+=`<circle cx="${X(sel.mu)}" cy="${Y(sel[key])}" r="8" fill="none" stroke="var(--fg)" stroke-width="2"/><text x="${X(sel.mu)+10}" y="${Y(sel[key])-10}">selected ${f(sel.mu,3)} cP</text>`;
+ return s+`<text x="${(W+m.l)/2}" y="${H-6}" text-anchor="middle">Injectant viscosity μinj (cP)</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle">${yl}</text></svg>`}
+function render(){if(!R||!R.ok)return;const v=R.inventory,m=R.mobility,p=R.pressure,s=R.selected;let h="";
+ if(cur=="inv"){h=`<div class="kv">${kv("Initial oil N0",f(v.N0,1)," res. m³")}${kv("Oil produced",f(v.produced,1)," res. m³")}${kv("Residual, contacted",f(v.resid_contacted,1)," res. m³")}${kv("Bypassed, uncontacted",f(v.bypassed,1)," res. m³")}</div>
+ <div class="kv">${kv("Closure N0 − Σ",f(v.closure,6)," res. m³ (≈0)")}${kv("Np (stock tank)",f(v.Np_st,1)," ST m³")}${kv("ED = (Soi−Sor)/Soi",f(v.ED,4)," (dimensionless)")}${kv("Ev (supplied contact)",f(v.Ev,4)," (not recovery)")}${kv("E = Ev·ED",f(v.E,4)," (overall recovery)")}</div>
+ <p><b>Two kinds of remaining oil:</b> oil still in contacted pores at Sor (needs lower Sor / mobilization) and oil in uncontacted pores at Soi (needs better contact).</p>`}
+ if(cur=="mob"){h=`<div class="kv">${kv("λo ahead",f(m.lam_o,4)," mD/cP")}${kv("M at water (μw)",f(m.M_water,4)," (dimensionless)")}${kv("μinj,min for M ≤ 1",f(m.mu_min,4)," cP")}${kv("Local fw, water",f(m.fw_water,4)," at Sw*")}${kv("Local fw, selected",s?f(s.fw,4):"–"," at Sw*")}</div>
+ <table><tr><th>μinj (cP)</th><th>M</th><th>M ≤ 1?</th></tr>${p.rows.map(r=>`<tr class="${r.okM?"rok":"rno"}"><td>${r.mu}</td><td>${f(r.M)}</td><td>${flag(r.okM)}</td></tr>`).join("")}</table>
+ <p class="mut">Endpoint M uses two states (injectant behind, oil ahead); local fw uses both phases at the same Sw*.</p>`}
+ if(cur=="prs"){h=`<div class="kv">${kv("μinj,min (M ≤ 1)",f(m.mu_min,4)," cP")}${kv("μinj,max (Δp ≤ limit)",f(p.mu_max,4)," cP")}${kv("Feasible interval",p.nonempty?`[${f(m.mu_min,4)}, ${f(p.mu_max,4)}] cP`:"empty","")}${kv("Lowest feasible trial",p.lowest==null?"none":p.lowest+" cP","")}</div>
+ ${p.nonempty&&p.lowest==null?`<p class="no">Interval nonempty but no listed trial fits. Proposed extra μinj = ${f(p.extra,4)} cP: M = ${f(p.extra_check.M)}, Δp = ${f(p.extra_check.dp)} MPa (verified).</p>`:""}
+ ${!p.nonempty?`<p class="no">No continuous viscosity satisfies both limits at this k and q (μmin &gt; μmax).</p>`:""}
+ <table><tr><th>μinj (cP)</th><th>M</th><th>Δp (MPa)</th><th>Margin (MPa)</th><th>Feasible?</th></tr>${p.rows.map(r=>`<tr class="${r.feasible?"rok":"rno"}"><td>${r.mu}</td><td>${f(r.M)}</td><td>${f(r.dp)}</td><td>${f(r.margin)}</td><td>${flag(r.feasible)}</td></tr>`).join("")}</table>
+ ${s?`<div class="kv">${kv("Selected μinj",f(s.mu,4)+" cP"+(s.auto?" (auto)":""))}${kv("M",f(s.M))}${kv("Local fw",f(s.fw))}${kv("Δp",f(s.dp)+" MPa")}${kv("Pressure margin",f(s.margin)+" MPa")}</div>${s.okM&&s.okP?"":'<p class="no">Selected value violates a constraint.</p>'}`:"<p class='no'>No selected value (no feasible viscosity).</p>"}
+ <div class="kv">${kv("Rate ceiling qmax (at μinj,min)",f(p.qmax,3)," res. m³/day")}${kv("M at qmax",f(p.at_qmax.M,6))}${kv("Δp at qmax",f(p.at_qmax.dp,6)+" MPa")}${kv("Margin at qmax",f(p.at_qmax.margin,6)+" MPa")}</div>
+ <p class="mut">At qmax both limits are met with equality: zero pressure margin. Pressure limit is for this segment only.</p>
+ ${plot(R.curve.mu,R.curve.M,1,"M = 1","Endpoint mobility ratio M (–)",p.rows.map(r=>({...r})),"M",s,m.mu_min,p.mu_max)}
+ ${plot(R.curve.mu,R.curve.dp,R.limits.dp_max,"Δp limit","Segment pressure drop Δp (MPa)",p.rows.map(r=>({...r})),"dp",s,m.mu_min,p.mu_max)}
+ <p class="mut">Green band = feasible interval; green dots feasible trials, red dots infeasible; ringed = selected.</p>`}
+ if(cur=="cap"){h=`<div class="kv">${kv("fσ = σnew/σinitial",f(R.capillary.ratio,4))}${kv("pc,new / pc,initial",f(R.capillary.ratio,4)," (dimensionless)")}</div>
+ <p>This is a change in the capillary-pressure <i>scale</i> at fixed r and θ. It does <b>not</b> predict Sor, Ev or incremental recovery; this module makes no such prediction.</p>`}
+ $("res").innerHTML=h}
+$("reset").onclick=()=>{setInputs();run()};
+buildMap();mkInputs();setInputs();show("inv");run();
+</script></body></html>

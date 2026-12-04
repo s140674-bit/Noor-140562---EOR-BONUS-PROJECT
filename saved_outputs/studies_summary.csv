@@ -1,0 +1,5 @@
+study,changed_inputs,mu_min_cP,mu_max_cP,interval_nonempty,lowest_feasible_trial_cP,extra_cP,selected_cP,M,fw_local,dp_MPa,margin_MPa,qmax_m3_per_day,pc_ratio
+Baseline,{},4.499999999999999,8.0,True,6,,6,0.75,0.4,3.0,1.0,177.7777777777778,1.0
+Oil viscosity +50%,"{""mu_o"": 18.0}",6.749999999999999,8.0,True,8,,8,0.84375,0.4285714285714286,4.0,0.0,118.51851851851853,1.0
+Permeability -50%,"{""k"": 50.0}",4.499999999999999,4.0,False,,,,,,,,88.8888888888889,1.0
+IFT multiplier 0.10,"{""f_sigma"": 0.1}",4.499999999999999,8.0,True,6,,6,0.75,0.4,3.0,1.0,177.7777777777778,0.1
